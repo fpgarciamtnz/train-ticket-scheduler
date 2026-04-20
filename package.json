@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "node scripts/preflight-runtime.cjs",
+    "prebuild": "node scripts/preflight-runtime.cjs",
     "build": "nuxt build",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
@@ -15,6 +17,7 @@
     "deploy:all": "pnpm run deploy && pnpm run deploy:reminder"
   },
   "dependencies": {
+    "@clerk/nuxt": "^2.2.4",
     "@libsql/client": "^0.17.0",
     "@nuxt/icon": "^1.15.0",
     "@nuxt/ui": "^2.22.3",
@@ -23,7 +26,6 @@
     "date-fns": "^4.1.0",
     "drizzle-orm": "^0.45.1",
     "nuxt": "^3.16.0",
-    "nuxt-auth-utils": "^0.5.28",
     "pinia": "^3.0.4"
   },
   "devDependencies": {

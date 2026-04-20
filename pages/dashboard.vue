@@ -154,6 +154,10 @@ async function saveProfile() {
 }
 
 onMounted(async () => {
+  if (!auth.user) {
+    await auth.fetchSession()
+  }
+
   const stored = loadPresets()
   if (stored.length > 0) {
     presets.value = stored
@@ -602,7 +606,9 @@ async function deleteRequest(id: number) {
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-900 dark:text-gray-100">Email</label>
                 <UInput :model-value="auth.user?.email" disabled />
-                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Used for login and receiving notifications about new requests.</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  Used for login, password recovery, and notifications about new requests.
+                </p>
               </div>
             </div>
           </div>

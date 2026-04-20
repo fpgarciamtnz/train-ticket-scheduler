@@ -1,19 +1,27 @@
 <script setup lang="ts">
 const colorMode = useColorMode()
 const auth = useAuthStore()
+const { isLoaded, isSignedIn } = useAuth()
 
 const navLinks = computed(() => {
   const links = [
     { label: 'Home', icon: 'i-heroicons-calendar-days', to: '/' },
   ]
-  if (auth.isAuthenticated && auth.user) {
+
+  if (isLoaded.value && isSignedIn.value) {
     links.push(
       { label: 'Dashboard', icon: 'i-heroicons-squares-2x2', to: '/dashboard' },
-      { label: 'My Calendar', icon: 'i-heroicons-calendar-days', to: `/u/${auth.user.slug}` },
     )
+
+    if (auth.user) {
+      links.push(
+        { label: 'My Calendar', icon: 'i-heroicons-calendar-days', to: `/u/${auth.user.slug}` },
+      )
+    }
   } else {
     links.push(
-      { label: 'Log in', icon: 'i-heroicons-shield-check', to: '/login' },
+      { label: 'Log in', icon: 'i-heroicons-shield-check', to: '/sign-in' },
+      { label: 'Sign up', icon: 'i-heroicons-user-plus', to: '/sign-up' },
     )
   }
   return links
@@ -23,10 +31,18 @@ function toggleColorMode() {
   colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark'
 }
 
-async function handleLogout() {
-  await auth.logout()
-  navigateTo('/')
-}
+watch([isLoaded, isSignedIn], async ([loaded, signedIn]) => {
+  if (!loaded) return
+
+  if (!signedIn) {
+    auth.clearSession()
+    return
+  }
+
+  if (!auth.user) {
+    await auth.fetchSession()
+  }
+}, { immediate: true })
 </script>
 
 <template>
@@ -45,22 +61,19 @@ async function handleLogout() {
               variant="ghost"
               size="sm"
             />
-            <UButton
-              v-if="auth.isAuthenticated"
-              icon="i-heroicons-arrow-right-on-rectangle"
-              label="Logout"
-              variant="ghost"
-              size="sm"
-              @click="handleLogout"
-            />
           </nav>
         </div>
-        <UButton
-          :icon="colorMode.value === 'dark' ? 'i-heroicons-sun' : 'i-heroicons-moon'"
-          variant="ghost"
-          size="sm"
-          @click="toggleColorMode"
-        />
+        <div class="flex items-center gap-2">
+          <Show when="signed-in">
+            <UserButton />
+          </Show>
+          <UButton
+            :icon="colorMode.value === 'dark' ? 'i-heroicons-sun' : 'i-heroicons-moon'"
+            variant="ghost"
+            size="sm"
+            @click="toggleColorMode"
+          />
+        </div>
       </div>
     </header>
 

@@ -10,14 +10,19 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
 
   modules: [
+    '@clerk/nuxt',
     '@nuxt/ui',
     '@samk-dev/nuxt-vcalendar',
     '@pinia/nuxt',
     '@nuxt/icon',
     '@nuxthub/core',
     'nitro-cloudflare-dev',
-    'nuxt-auth-utils',
   ],
+
+  clerk: {
+    signInUrl: '/sign-in',
+    signUpUrl: '/sign-up',
+  },
 
   hub: {
     db: 'sqlite',
